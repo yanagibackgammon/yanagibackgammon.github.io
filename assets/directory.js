@@ -8,6 +8,14 @@
   const status = document.getElementById('repo-status');
   const refresh = document.getElementById('repo-refresh');
   const cmp = (a,b) => a.localeCompare(b, 'en', {numeric:true,sensitivity:'base'});
+  const excludedPaths = new Set(['/director','/player']);
+  function isExcluded(url) {
+    const u = new URL(url, 'https://'+ROOT+'/');
+    return u.hostname === ROOT && excludedPaths.has(u.pathname.replace(/\/index\.html$/i,'').replace(/\/+$/,''));
+  }
+  function visibleGroups(groups) {
+    return groups.map(g=>({...g,pages:g.pages.filter(p=>!isExcluded(p.url))})).filter(g=>g.pages.length);
+  }
   let running = false;
   function readCache() {
     try { const data = JSON.parse(localStorage.getItem(CACHE)); return Array.isArray(data?.groups) ? data : null; } catch { return null; }
@@ -128,23 +136,24 @@
     }
     if(repo.name.toLowerCase()===ROOT) candidates.delete('index.html');
     const pages=await pool([...candidates].sort(cmp),5,async path=>{
-      return published(pageURL(repo,path,site),path);
+      const url=pageURL(repo,path,site);
+      return isExcluded(url) ? null : published(url,path);
     });
     return {name:repo.name,pages:pages.filter(Boolean)};
   }
   async function update() {
     if(running) return;
     const cached=readCache();
-    if(cached) render(cached.groups);
+    if(cached) render(visibleGroups(cached.groups));
     running=true;refresh.disabled=true;status.textContent='公開HTMLを確認中…';
     try{
       const all=await repos();
       const previous=new Map((cached?.groups||[]).map(g=>[g.name,g]));
       let errors=0;
-      const groups=(await pool(all,3,async repo=>{
+      const groups=visibleGroups((await pool(all,3,async repo=>{
         try{return await scan(repo);}
         catch {errors++;return previous.get(repo.name)||null;}
-      })).filter(Boolean);
+      })).filter(Boolean));
       render(groups);saveCache(groups,errors===0);
       const count=groups.reduce((n,g)=>n+g.pages.length,0);
       status.textContent=count+'ページ'+(errors?'（'+errors+'リポジトリの取得に失敗。一部は前回の情報）':'');
