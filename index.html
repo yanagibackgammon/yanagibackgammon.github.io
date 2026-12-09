@@ -12,10 +12,6 @@
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="stylesheet" href="./assets/style.css">
   <style>
-    .directory-header{display:flex;align-items:center;justify-content:flex-end;gap:12px}
-    #repo-refresh{font:inherit;font-size:14px;color:#fff;background:rgba(22,67,79,.66);border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:7px 16px;cursor:pointer}
-    #repo-refresh:disabled{opacity:.5;cursor:wait}
-    #repo-refresh:focus-visible{outline:2px solid #fff;outline-offset:3px}
     #repo-status{margin:0;color:#fff;font-size:13px}
     #repo-status:empty{display:none}
     #repo-list{display:grid;gap:16px}
@@ -49,15 +45,6 @@
     <div class="content">
       <h1>YANAGI Backgammon</h1>
 
-      <section class="menu-section directory-section" aria-label="公開ページ一覧">
-        <div class="directory-header">
-          <button type="button" id="repo-refresh">更新</button>
-        </div>
-        <p id="repo-status" role="status" aria-live="polite">公開HTMLを確認中…</p>
-        <div id="repo-list"></div>
-        <noscript>一覧を表示するにはJavaScriptを有効にしてください。</noscript>
-      </section>
-
       <section class="menu-section sns-section" aria-label="SNS">
 
         <div class="social-links" aria-label="SNS links">
@@ -84,10 +71,16 @@
         </div>
 
       </section>
+
+      <section class="menu-section directory-section" aria-label="公開ページ一覧">
+        <p id="repo-status" role="status" aria-live="polite">公開HTMLを確認中…</p>
+        <div id="repo-list"></div>
+        <noscript>一覧を表示するにはJavaScriptを有効にしてください。</noscript>
+      </section>
     </div>
   </main>
 
   <script src="./assets/script.js"></script>
-  <script src="./assets/directory.js?v=127cf44" defer></script>
+  <script src="./assets/directory.js?v=dfae401" defer></script>
 </body>
 </html>
