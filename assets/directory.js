@@ -4,6 +4,42 @@
   const ROOT = OWNER + '.github.io';
   const API = 'https://api.github.com';
   const CACHE = 'yanagi-html-directory-v1';
+  const LIMIT = 'yanagi-html-api-limit-v1';
+  const USAGE = 'yanagi-html-api-usage-v1';
+  const LAST_CHECK = 'yanagi-html-last-check-v1';
+  const AUTO_INTERVAL = 120000;
+  const MANUAL_INTERVAL = 30000;
+  const LOCAL_BUDGET = 40;
+  const HOUR = 3600000;
+  let retryAt = 0;
+  let remaining = null;
+  let lastCheck = 0;
+  let usage = [];
+  function stored(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  }
+  function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+  function blockedUntil() { return Math.max(retryAt, Number(stored(LIMIT,0)) || 0); }
+  function block(until) { retryAt = Math.max(blockedUntil(),until); store(LIMIT,retryAt); }
+  function rateError() { const e = new Error('GitHub APIの利用制限'); e.rateLimited = true; return e; }
+  function reserveRequest() {
+    const now=Date.now();
+    if(blockedUntil()>now) throw rateError();
+    const saved=stored(USAGE,usage);
+    usage=(Array.isArray(saved)?saved:[]).filter(t=>Number.isFinite(t)&&t>now-HOUR&&t<=now).sort((a,b)=>a-b);
+    if(usage.length>=LOCAL_BUDGET) { block(usage[0]+HOUR+1000); throw rateError(); }
+    usage.push(now); store(USAGE,usage);
+  }
+  function recordLimits(response) {
+    const raw=response.headers.get('x-ratelimit-remaining');
+    const reset=Number(response.headers.get('x-ratelimit-reset'))*1000;
+    const retry=Number(response.headers.get('retry-after'))*1000;
+    if(raw!==null && raw!=='' && Number.isFinite(Number(raw))) remaining=Number(raw);
+    if(remaining!==null && remaining<=0) block(reset>Date.now()?reset+1000:Date.now()+HOUR);
+    if(response.status===429 || (response.status===403 && remaining===0)) {
+      block(Math.max(Date.now()+Math.max(retry||0,60000),reset>Date.now()&&remaining===0?reset+1000:0));
+    }
+  }
   const list = document.getElementById('repo-list');
   const status = document.getElementById('repo-status');
   const refresh = document.getElementById('repo-refresh');
@@ -57,8 +93,19 @@
     finally { clearTimeout(timer); }
   }
   async function json(path) {
+    reserveRequest();
     const response = await request(API+path,{headers:{Accept:'application/vnd.github+json'}});
-    if (!response.ok) throw new Error(response.status === 403 || response.status === 429 ? 'GitHub APIの利用制限' : 'GitHub API '+response.status);
+    recordLimits(response);
+    if(response.status===403 || response.status===429) {
+      let message='';
+      try { message=(await response.json()).message||''; } catch {}
+      if(response.status===429 || remaining===0 || /rate limit|abuse/i.test(message)) {
+        if(blockedUntil()<=Date.now()) block(Date.now()+(/secondary|abuse/i.test(message)?120000:HOUR));
+        throw rateError();
+      }
+      throw new Error('GitHub API '+response.status);
+    }
+    if(!response.ok) throw new Error('GitHub API '+response.status);
     return response.json();
   }
   async function repos() {
@@ -119,51 +166,92 @@
     }
     return {url,path,title:title||path};
   }
-  async function scan(repo){
-    let pagesInfo=null;
-    try { pagesInfo=await json('/repos/'+OWNER+'/'+encodeURIComponent(repo.name)+'/pages'); } catch {}
-    const branch=pagesInfo?.source?.branch||repo.default_branch;
-    const source=pagesInfo?.source?.path;
-    const site=pagesInfo?.html_url;
-    const paths=await htmlPaths(repo,branch);
-    // Without Pages source metadata, check both root and /docs candidates against the actual public site.
-    const candidates=new Set();
-    for(const path of paths){
-      if(source==='/docs'){
-        if(path.startsWith('docs/')) candidates.add(path.slice(5));
-      } else {
-        candidates.add(path);
-        if(!source&&path.startsWith('docs/')) candidates.add(path.slice(5));
-      }
-    }
-    if(repo.name.toLowerCase()===ROOT) candidates.delete('index.html');
-    const pages=await pool([...candidates].sort(comparePaths),5,async path=>{
-      const url=pageURL(repo,path,site);
-      return isExcluded(url) ? null : published(url,path);
-    });
-    return {name:repo.name,pages:pages.filter(Boolean)};
+  function repoVersion(repo) {
+    return [repo.pushed_at||'',repo.default_branch||'',repo.has_pages?'pages':''].join('|');
   }
-  async function update() {
+  async function scan(repo,previous){
+    const version=repoVersion(repo);
+    let candidates;
+    if(previous?.version===version && Array.isArray(previous.candidates)) {
+      candidates=previous.candidates;
+    } else {
+      // The current account publishes from default branches. Check root and docs
+      // against the actual public site, rather than calling the Pages API for every repository.
+      const paths=await htmlPaths(repo,repo.default_branch);
+      const unique=new Set();
+      for(const path of paths){
+        unique.add(path);
+        if(path.startsWith('docs/')) unique.add(path.slice(5));
+      }
+      if(repo.name.toLowerCase()===ROOT) unique.delete('index.html');
+      candidates=[...unique].sort(comparePaths);
+    }
+    const oldPages=new Map((previous?.pages||[]).map(p=>[p.path,p]));
+    let failed=false;
+    const pages=await pool(candidates,4,async path=>{
+      const url=pageURL(repo,path);
+      if(isExcluded(url)) return null;
+      try { return await published(url,path); }
+      catch { failed=true; return oldPages.get(path)||null; }
+    });
+    // Keep candidates even when a deployment has not published a new page yet.
+    // The next allowed check retries public URLs without another tree API request.
+    return {name:repo.name,version,candidates,pages:pages.filter(Boolean),failed};
+  }
+  function showStatus(groups,partial=false,limited=false){
+    const count=visibleGroups(groups).reduce((n,g)=>n+g.pages.length,0);
+    if(limited) {
+      status.textContent=count?'':'GitHub APIの利用制限中です。時間をおいて更新してください。';
+      return;
+    }
+    status.textContent=partial?'一部のページを確認できませんでした。前回の情報を表示しています。':count?'':'公開HTMLページがありません。';
+  }
+  async function update(manual=false) {
     if(running) return;
     const cached=readCache();
-    if(cached) render(visibleGroups(cached.groups));
-    running=true;refresh.disabled=true;status.textContent='公開HTMLを確認中…';
+    const old=cached?.groups||[];
+    if(cached) render(visibleGroups(old));
+    const now=Date.now();
+    if(blockedUntil()>now) { showStatus(old,false,true); return; }
+    const recent=Math.max(lastCheck,Number(stored(LAST_CHECK,0))||0);
+    const interval=manual?MANUAL_INTERVAL:AUTO_INTERVAL;
+    if(cached&&recent>0&&now-recent<interval) {
+      showStatus(old,!cached.complete);
+      return;
+    }
+    running=true;refresh.disabled=true;
+    lastCheck=now;store(LAST_CHECK,now);
+    status.textContent=visibleGroups(old).length?'':'公開HTMLを確認中…';
     try{
       const all=await repos();
-      const previous=new Map((cached?.groups||[]).map(g=>[g.name,g]));
-      let errors=0;
-      const groups=visibleGroups((await pool(all,3,async repo=>{
-        try{return await scan(repo);}
-        catch {errors++;return previous.get(repo.name)||null;}
-      })).filter(Boolean));
-      render(groups);saveCache(groups,errors===0);
-      const count=groups.reduce((n,g)=>n+g.pages.length,0);
-      status.textContent=errors?errors+'リポジトリの取得に失敗。一部は前回の情報を表示しています。':'';
-      if(!count&&!errors) status.textContent='公開HTMLページがありません。';
+      const previous=new Map(old.map(g=>[g.name,g]));
+      let errors=0, limited=false;
+      const groups=[];
+      // Sequential tree discovery stops further API calls as soon as a limit is hit.
+      for(const repo of all){
+        const prior=previous.get(repo.name);
+        if(limited){
+          if(prior) groups.push(prior);
+          continue;
+        }
+        try{
+          const result=await scan(repo,prior);
+          if(result.failed) errors++;
+          groups.push(result);
+        }catch(error){
+          errors++;
+          if(error.rateLimited) limited=true;
+          if(prior) groups.push(prior);
+        }
+      }
+      render(visibleGroups(groups));
+      saveCache(groups,errors===0);
+      showStatus(groups,errors>0,limited);
     }catch(error){
-      status.textContent='一覧を更新できませんでした。'+(cached?'前回取得した一覧を表示しています。':'更新ボタンで再試行してください。')+'（'+error.message+'）';
+      if(error.rateLimited) showStatus(old,false,true);
+      else status.textContent='一覧を更新できませんでした。'+(cached?'前回取得した一覧を表示しています。':'更新ボタンで再試行してください。')+'（'+error.message+'）';
     }finally{running=false;refresh.disabled=false;}
   }
-  refresh.addEventListener('click',()=>update());
+  refresh.addEventListener('click',()=>update(true));
   update();
 })();
