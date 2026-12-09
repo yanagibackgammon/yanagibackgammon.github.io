@@ -8,6 +8,8 @@
   const status = document.getElementById('repo-status');
   const refresh = document.getElementById('repo-refresh');
   const cmp = (a,b) => a.localeCompare(b, 'en', {numeric:true,sensitivity:'base'});
+  const indexPriority = path => path.toLowerCase() === 'index.html' ? 0 : 1;
+  const comparePaths = (a,b) => indexPriority(a) - indexPriority(b) || cmp(a,b);
   const excludedPaths = new Set(['/director','/player']);
   function isExcluded(url) {
     const u = new URL(url, 'https://'+ROOT+'/');
@@ -34,7 +36,7 @@
       section.append(heading);
       const ul = document.createElement('ul');
       ul.className = 'menu-list';
-      for (const page of [...group.pages].sort((a,b)=>cmp(a.path,b.path))) {
+      for (const page of [...group.pages].sort((a,b)=>comparePaths(a.path,b.path))) {
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.className = 'menu-link';
@@ -135,7 +137,7 @@
       }
     }
     if(repo.name.toLowerCase()===ROOT) candidates.delete('index.html');
-    const pages=await pool([...candidates].sort(cmp),5,async path=>{
+    const pages=await pool([...candidates].sort(comparePaths),5,async path=>{
       const url=pageURL(repo,path,site);
       return isExcluded(url) ? null : published(url,path);
     });
