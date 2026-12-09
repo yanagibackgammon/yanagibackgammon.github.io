@@ -42,7 +42,6 @@
   }
   const list = document.getElementById('repo-list');
   const status = document.getElementById('repo-status');
-  const refresh = document.getElementById('repo-refresh');
   const cmp = (a,b) => a.localeCompare(b, 'en', {numeric:true,sensitivity:'base'});
   const indexPriority = path => path.toLowerCase() === 'index.html' ? 0 : 1;
   const comparePaths = (a,b) => indexPriority(a) - indexPriority(b) || cmp(a,b);
@@ -201,7 +200,7 @@
   function showStatus(groups,partial=false,limited=false){
     const count=visibleGroups(groups).reduce((n,g)=>n+g.pages.length,0);
     if(limited) {
-      status.textContent=count?'':'GitHub APIの利用制限中です。時間をおいて更新してください。';
+      status.textContent=count?'':'GitHub APIの利用制限中です。時間をおいて再読み込みしてください。';
       return;
     }
     status.textContent=partial?'一部のページを確認できませんでした。前回の情報を表示しています。':count?'':'公開HTMLページがありません。';
@@ -219,7 +218,7 @@
       showStatus(old,!cached.complete);
       return;
     }
-    running=true;refresh.disabled=true;
+    running=true;
     lastCheck=now;store(LAST_CHECK,now);
     status.textContent=visibleGroups(old).length?'':'公開HTMLを確認中…';
     try{
@@ -249,9 +248,8 @@
       showStatus(groups,errors>0,limited);
     }catch(error){
       if(error.rateLimited) showStatus(old,false,true);
-      else status.textContent='一覧を更新できませんでした。'+(cached?'前回取得した一覧を表示しています。':'更新ボタンで再試行してください。')+'（'+error.message+'）';
-    }finally{running=false;refresh.disabled=false;}
+      else status.textContent='一覧を更新できませんでした。'+(cached?'前回取得した一覧を表示しています。':'時間をおいて再読み込みしてください。')+'（'+error.message+'）';
+    }finally{running=false;}
   }
-  refresh.addEventListener('click',()=>update(true));
   update();
 })();
