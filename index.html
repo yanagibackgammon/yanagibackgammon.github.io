@@ -11,6 +11,20 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="stylesheet" href="./assets/style.css">
+  <style>
+    .directory-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    #repo-refresh{font:inherit;font-size:14px;color:#fff;background:rgba(22,67,79,.66);border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:7px 16px;cursor:pointer}
+    #repo-refresh:disabled{opacity:.5;cursor:wait}
+    #repo-refresh:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    #repo-status{margin:0;color:#fff;font-size:13px}
+    #repo-list{display:grid;gap:16px}
+    .repo-group{min-width:0;display:grid;gap:5px}
+    .repo-group h3{font-size:18px;color:#fff;margin:0;overflow-wrap:anywhere}
+    .repo-path{font-size:12px;display:block;color:#fff;opacity:.8;overflow-wrap:anywhere}
+    .repo-group .menu-list{padding-left:22px}
+    .repo-group .menu-list li{overflow-wrap:anywhere}
+    .repo-group .menu-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  </style>
 </head>
 <body>
   <main class="landing" aria-label="YANAGI Backgammon">
@@ -34,42 +48,14 @@
     <div class="content">
       <h1>YANAGI Backgammon</h1>
 
-      <section class="menu-section" aria-labelledby="position-drill-heading">
-        <h2 id="position-drill-heading">🎲ポジションドリル</h2>
-        <ul class="menu-list">
-          <li><a class="menu-link" href="/position-drill/">POSITION DRILL</a></li>
-          <li><a class="menu-link" href="https://yanagibackgammon.github.io/position-drill/guide.html">利用ガイド</a></li>
-        </ul>
-      </section>
-
-      <section class="menu-section" aria-labelledby="lab-heading">
-        <h2 id="lab-heading">🎲研究室</h2>
-        <ul class="menu-list">
-          <li><a class="menu-link" href="https://yanagibackgammon.github.io/score-map/">スコアマップ</a></li>
-          <li><a class="menu-link" href="/met/">マッチエクイティテーブル</a></li>
-        </ul>
-      </section>
-
-      <section class="menu-section" aria-labelledby="replay-heading">
-        <h2 id="replay-heading">🎲自動棋譜配信システム</h2>
-        <ul class="menu-list">
-          <li><a class="menu-link" href="https://yanagibackgammon.github.io/match-replay/">配信画面</a></li>
-          <li><a class="menu-link" href="https://yanagibackgammon.github.io/match-replay/control.html">操作画面</a></li>
-        </ul>
-      </section>
-
-      <section class="menu-section" aria-labelledby="activity-heading">
-        <h2 id="activity-heading">🎲活動記録</h2>
-        <ul class="menu-list">
-          <li><span class="menu-text">準備中</span></li>
-        </ul>
-      </section>
-
-      <section class="menu-section" aria-labelledby="games-heading">
-        <h2 id="games-heading">🎲自作ゲーム</h2>
-        <ul class="menu-list">
-          <li><a class="menu-link" href="https://yanagibackgammon.github.io/bordaxis/">BORDAXIS</a></li>
-        </ul>
+      <section class="menu-section directory-section" aria-labelledby="directory-heading">
+        <div class="directory-header">
+          <h2 id="directory-heading">🎲公開ページ一覧</h2>
+          <button type="button" id="repo-refresh">更新</button>
+        </div>
+        <p id="repo-status" role="status" aria-live="polite">公開HTMLを確認中…</p>
+        <div id="repo-list"></div>
+        <noscript>一覧を表示するにはJavaScriptを有効にしてください。</noscript>
       </section>
 
       <section class="menu-section sns-section" aria-labelledby="sns-heading">
@@ -116,5 +102,6 @@
   </main>
 
   <script src="./assets/script.js"></script>
+  <script src="./assets/directory.js" defer></script>
 </body>
 </html>
