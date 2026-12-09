@@ -175,6 +175,11 @@ h1 {
   border: 0;
 }
 
+.sns-section {
+  margin-top: -12px;
+  margin-bottom: 12px;
+}
+
 .social-links {
   display: flex;
   align-items: center;
