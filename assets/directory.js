@@ -4,7 +4,6 @@
   const ROOT = OWNER + '.github.io';
   const API = 'https://api.github.com';
   const CACHE = 'yanagi-html-directory-v1';
-  const TTL = 5 * 60 * 1000;
   const list = document.getElementById('repo-list');
   const status = document.getElementById('repo-status');
   const refresh = document.getElementById('repo-refresh');
@@ -44,7 +43,7 @@
   async function request(url, options={}) {
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(), 15000);
-    try { return await fetch(url, {...options, signal:controller.signal, cache:'no-cache', credentials:'omit'}); }
+    try { return await fetch(url, {...options, signal:controller.signal, cache:'no-store', credentials:'omit'}); }
     finally { clearTimeout(timer); }
   }
   async function json(path) {
@@ -133,14 +132,10 @@
     });
     return {name:repo.name,pages:pages.filter(Boolean)};
   }
-  async function update(force=false) {
+  async function update() {
     if(running) return;
     const cached=readCache();
     if(cached) render(cached.groups);
-    if(!force&&cached?.complete&&Date.now()-cached.time<TTL){
-      status.textContent='自動取得済み：'+cached.groups.reduce((n,g)=>n+g.pages.length,0)+'ページ';
-      return;
-    }
     running=true;refresh.disabled=true;status.textContent='公開HTMLを確認中…';
     try{
       const all=await repos();
@@ -158,6 +153,6 @@
       status.textContent='一覧を更新できませんでした。'+(cached?'前回取得した一覧を表示しています。':'更新ボタンで再試行してください。')+'（'+error.message+'）';
     }finally{running=false;refresh.disabled=false;}
   }
-  refresh.addEventListener('click',()=>update(true));
+  refresh.addEventListener('click',()=>update());
   update();
 })();
