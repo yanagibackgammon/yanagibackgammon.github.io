@@ -10,8 +10,34 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="shortcut icon" href="favicon.ico">
-  <link rel="stylesheet" href="./assets/style.css">
+  <script>
+    (() => {
+      // Never restore a previous scroll position when opening or reloading this page.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      const top = () => window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+      let interacted = false;
+      const markInteraction = () => { interacted = true; };
+      const markKey = event => {
+        if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Tab'].includes(event.key)) markInteraction();
+      };
+      window.addEventListener('wheel', markInteraction, {passive: true, capture: true});
+      window.addEventListener('touchmove', markInteraction, {passive: true, capture: true});
+      window.addEventListener('pointerdown', markInteraction, {passive: true, capture: true});
+      window.addEventListener('keydown', markKey, true);
+      top();
+      document.addEventListener('DOMContentLoaded', () => { if (!interacted) top(); }, {once: true});
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) interacted = false;
+        if (interacted) return;
+        top();
+        requestAnimationFrame(() => { if (!interacted) top(); });
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/style.css?v=fa93b87">
   <style>
+    html{overflow-anchor:none;scroll-behavior:auto}
+    .landing,.bg-art{overflow:clip}
     #repo-status{margin:0;color:#fff;font-size:13px}
     #repo-status:empty{display:none}
     #repo-list{display:grid;gap:16px}
