@@ -156,7 +156,7 @@
       })).filter(Boolean));
       render(groups);saveCache(groups,errors===0);
       const count=groups.reduce((n,g)=>n+g.pages.length,0);
-      status.textContent=count+'ページ'+(errors?'（'+errors+'リポジトリの取得に失敗。一部は前回の情報）':'');
+      status.textContent=errors?errors+'リポジトリの取得に失敗。一部は前回の情報を表示しています。':'';
       if(!count&&!errors) status.textContent='公開HTMLページがありません。';
     }catch(error){
       status.textContent='一覧を更新できませんでした。'+(cached?'前回取得した一覧を表示しています。':'更新ボタンで再試行してください。')+'（'+error.message+'）';
