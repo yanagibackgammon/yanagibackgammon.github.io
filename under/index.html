@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4d966b">
+<title>配信帯作成</title>
+<script>if(new URLSearchParams(location.search).get('obs')==='1')document.documentElement.classList.add('obs');</script>
+<style>
+:root{font-family:"Noto Sans JP","Yu Gothic",Meiryo,Arial,sans-serif;color:#222;background:#fff;--line:#d8d8d8;--dark:#16434f;--banner-color:#4b4708;--banner-color-2:#635912;--accent-color:#d0b34a;--accent-color-2:#fff0a6;--banner-rgb:75,71,8;--banner-rgb-2:99,89,18;--accent-rgb:208,179,74;--accent-rgb-2:255,240,166}
+*{box-sizing:border-box}body{margin:0}header{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 24px;gap:12px}h1{font-size:20px;margin:0}header a{font-size:13px;color:var(--dark);text-decoration:none}main{max-width:1200px;margin:auto;padding:24px;display:grid;gap:20px}h2{font-size:16px;margin:0 0 12px}.panel{border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.field{display:grid;gap:5px;font-size:13px}.field label{font-weight:600}input,textarea,button{font:inherit}input,textarea{border:1px solid var(--line);border-radius:6px;padding:8px;color:#222;background:white;min-width:0;width:100%}input[type=color]{width:42px;height:38px;padding:3px;cursor:pointer}.color-line,.actions,.text-row{display:flex;gap:8px;align-items:center}.color-line input[type=text]{max-width:120px}.text-row textarea{flex:1;resize:vertical;min-height:44px;line-height:1.5}.text-row button{flex:none;padding:6px 10px}.text-list{display:grid;gap:8px}button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 14px;cursor:pointer;color:#222}button.primary{background:var(--dark);border-color:var(--dark);color:white}button:disabled{opacity:.5;cursor:not-allowed}.actions{flex-wrap:wrap}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #4d966b;outline-offset:2px}.note,.status{font-size:12px;color:#666;margin:0;line-height:1.65}.status.error{color:#b42318}.preview-wrap{width:100%;background:#efefef;padding:12px}.preview-window{position:relative;width:100%;aspect-ratio:1920/100;overflow:hidden}.preview-window #banner{transform:scale(var(--scale,1));transform-origin:top left}.url-line{display:flex;gap:8px;align-items:center}.url-line input{flex:1;font-size:12px}.url-line button{flex:none}.output-dim{font-size:13px;color:#555;font-weight:600}
+html.obs,html.obs body{margin:0;padding:0;width:1920px;height:100px;overflow:hidden;background:transparent!important}
+.obs header,.obs main> :not(.preview-panel),.obs .preview-panel> :not(.preview-wrap){display:none!important}
+.obs main,.obs .preview-panel,.obs .preview-wrap,.obs .preview-window{display:block;margin:0;padding:0;border:0;border-radius:0;max-width:none;width:1920px;height:100px;background:transparent}
+.obs .preview-window #banner{transform:none}
+@media(max-width:700px){header{padding:12px 16px}main{padding:16px}.panel{padding:12px}.url-line{flex-wrap:wrap}.url-line input{flex-basis:100%}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#banner {
+  box-sizing:border-box;position:relative;width:1920px;height:100px;display:flex;align-items:center;justify-content:center;padding:15px 92px;color:#fff;font-family:"Noto Sans JP","Yu Gothic","Meiryo","Arial",sans-serif;font-weight:900;line-height:1.04;white-space:nowrap;overflow:hidden;text-align:center;isolation:isolate;
+  background:
+    linear-gradient(90deg,rgba(22,19,3,.55) 0%,rgba(22,19,3,.14) 18%,rgba(var(--accent-rgb-2),.035) 50%,rgba(22,19,3,.14) 82%,rgba(22,19,3,.55) 100%),
+    radial-gradient(ellipse at 50% -32%,rgba(var(--accent-rgb-2),.20) 0%,rgba(var(--accent-rgb),.10) 34%,rgba(255,255,255,0) 66%),
+    radial-gradient(ellipse at 50% 132%,rgba(26,21,3,.50) 0%,rgba(26,21,3,.18) 45%,rgba(26,21,3,0) 74%),
+    linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.04) 38%,rgba(40,32,3,.34) 100%),
+    linear-gradient(90deg,#383407 0%,var(--banner-color) 24%,var(--banner-color-2) 50%,var(--banner-color) 76%,#383407 100%);
+  border-top:1px solid rgba(var(--accent-rgb-2),.54);border-bottom:1px solid rgba(33,27,3,.82);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 5px 0 rgba(var(--accent-rgb-2),.08),inset 0 -2px 0 rgba(var(--accent-rgb),.22),inset 0 -16px 30px rgba(28,22,3,.24),0 -5px 15px rgba(0,0,0,.18)
+}
+#banner::before{content:"";position:absolute;inset:0;z-index:-3;background:
+linear-gradient(111deg,transparent 0 10%,rgba(var(--accent-rgb-2),.13) 10.2% 11.1%,transparent 11.5% 22%,rgba(44,36,4,.18) 22.3% 29%,transparent 29.4% 100%),
+linear-gradient(111deg,transparent 0 70%,rgba(var(--accent-rgb-2),.13) 70.2% 71.1%,transparent 71.5% 82%,rgba(44,36,4,.18) 82.3% 89%,transparent 89.4% 100%),
+repeating-linear-gradient(111deg,rgba(255,255,255,0) 0px,rgba(255,255,255,0) 54px,rgba(var(--accent-rgb-2),.075) 55px,rgba(var(--accent-rgb-2),.075) 58px,rgba(40,31,3,.12) 59px,rgba(40,31,3,.12) 82px,rgba(255,255,255,0) 83px,rgba(255,255,255,0) 136px);opacity:.86;pointer-events:none}
+#banner::after{content:"";position:absolute;inset:0;z-index:-1;background:
+linear-gradient(90deg,transparent 0%,rgba(var(--accent-rgb),.24) 16%,rgba(var(--accent-rgb-2),.74) 50%,rgba(var(--accent-rgb),.24) 84%,transparent 100%) top / 100% 3px no-repeat,
+linear-gradient(90deg,transparent 0%,rgba(var(--accent-rgb),.22) 17%,rgba(var(--accent-rgb-2),.52) 50%,rgba(var(--accent-rgb),.22) 83%,transparent 100%) bottom / 100% 2px no-repeat,
+linear-gradient(180deg,rgba(255,255,255,.115) 0%,rgba(255,255,255,.045) 25%,rgba(255,255,255,0) 49%,rgba(37,29,3,.23) 100%),
+linear-gradient(104deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 42%,rgba(var(--accent-rgb-2),.085) 50%,rgba(255,255,255,0) 59%,rgba(255,255,255,0) 100%);opacity:.96;pointer-events:none}
+.gold-rail{position:absolute;left:0;width:100%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),.44),rgba(var(--accent-rgb-2),.88),rgba(var(--accent-rgb),.44),transparent);box-shadow:0 0 10px rgba(var(--accent-rgb),.30);z-index:1}
+.gold-rail.top{top:11px}.gold-rail.bottom{bottom:11px}
+.side-accent{position:absolute;top:0;width:390px;height:100px;pointer-events:none;opacity:.96;z-index:0;background:
+linear-gradient(108deg,rgba(38,31,4,.44) 0 37%,transparent 37.4% 100%),
+linear-gradient(108deg,transparent 0 42%,rgba(var(--accent-rgb-2),.34) 42.2% 43.6%,transparent 44% 100%),
+linear-gradient(108deg,transparent 0 49%,rgba(var(--accent-rgb),.62) 49.2% 52.4%,transparent 52.8% 100%),
+linear-gradient(108deg,transparent 0 60%,rgba(53,41,4,.18) 60.2% 77%,transparent 77.4% 100%)}
+.side-accent.left{left:0}.side-accent.right{right:0;transform:scaleX(-1)}
+.center-plate{position:absolute;left:50%;top:50%;width:76%;height:72px;transform:translate(-50%,-50%);border-radius:13px;background:
+linear-gradient(90deg,transparent 0%,rgba(32,25,3,.22) 10%,rgba(255,255,255,.018) 50%,rgba(32,25,3,.22) 90%,transparent 100%),
+linear-gradient(180deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,.01) 43%,rgba(47,36,4,.16) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(41,31,3,.42),0 0 26px rgba(36,28,3,.12);pointer-events:none;z-index:0}
+.center-plate::before,.center-plate::after{content:"";position:absolute;top:10px;width:84px;height:52px;background:linear-gradient(108deg,transparent 0 35%,rgba(var(--accent-rgb),.42) 35.4% 40%,rgba(var(--accent-rgb-2),.48) 40.4% 42.2%,transparent 42.6% 100%);opacity:.72}
+.center-plate::before{left:18px}.center-plate::after{right:18px;transform:scaleX(-1)}
+#text{position:relative;z-index:2;display:inline-block;max-width:100%;color:#fff;text-align:center;letter-spacing:.025em;-webkit-text-stroke:1px rgba(0,0,0,.20);text-shadow:0 6px 12px rgba(0,0,0,.88),0 2px 4px rgba(0,0,0,.95),0 0 20px rgba(0,0,0,.70),0 0 5px rgba(var(--accent-rgb-2),.36),0 0 16px rgba(var(--accent-rgb),.16);opacity:1;transform:translateY(0) scale(1);transform-origin:center center;transition:opacity 1.2s ease-in-out,transform 1.2s ease-in-out,filter 1.2s ease-in-out}
+#text::after{content:"";position:absolute;left:50%;bottom:-11px;width:min(820px,86%);height:2px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),.70),rgba(var(--accent-rgb-2),.92),rgba(var(--accent-rgb),.70),transparent);opacity:.78;filter:blur(.12px);box-shadow:0 0 10px rgba(var(--accent-rgb),.28)}
+#text.is-changing{opacity:0;transform:translateY(5px) scale(.985);filter:blur(1px)}
+</style>
+</head>
+<body>
+<header><h1>配信帯作成</h1><a href="../">YANAGI Backgammon</a></header>
+<main>
+<section class="panel preview-panel"><h2>プレビュー</h2>
+<div class="preview-wrap"><div class="preview-window" id="preview">
+<div id="banner"><div class="gold-rail top"></div><div class="gold-rail bottom"></div><div class="side-accent left"></div><div class="side-accent right"></div><div class="center-plate"></div><div id="text"></div></div>
+</div></div>
+<div class="actions"><span class="output-dim">1920 × 100 px</span><button id="next" type="button">次のテキスト</button></div>
+</section>
+<section class="panel">
+<h2>設定</h2>
+<div class="fields">
+<div class="field"><label for="hex">テーマカラー</label><div class="color-line"><input type="color" id="color" aria-label="テーマカラー"><input id="hex" type="text" maxlength="7" spellcheck="false"></div></div>
+<div class="field"><label for="interval">切替間隔（秒）</label><input id="interval" type="number" min="1" max="3600" step="1"></div>
+<div class="field"><label for="transition">フェード時間（秒）</label><input id="transition" type="number" min="0.2" max="30" step="0.1"></div>
+</div>
+<div class="field"><label>表示テキスト</label><div id="texts" class="text-list"></div><div class="actions"><button id="add" type="button">＋ テキスト追加</button></div></div>
+<div class="actions"><button id="import" type="button">JSON取込</button><button id="export" type="button">JSON出力</button><button id="reset" type="button">初期設定に戻す</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p class="note">設定はこのブラウザに自動保存されます。</p>
+</section>
+<section class="panel"><h2>OBS用URL</h2>
+<div class="url-line"><input id="url" readonly aria-label="OBS用URL"><button class="primary" id="copy" type="button">URLコピー</button><button id="open" type="button">表示確認</button></div>
+<p class="note">OBSのブラウザソースにURLを設定し、幅1920・高さ100を指定してください。設定を変更した場合は新しいURLに差し替えてください。URLに設定内容が含まれるため、別の端末でも同じ帯を表示できます。</p>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id), OBS=document.documentElement.classList.contains("obs"), KEY="yanagi-under-v1";
+const DEFAULT={themeColor:"#6B0D2F",intervalSeconds:60,transitionSeconds:1.2,configReloadSeconds:2,texts:["JBS第33期盤聖戦 東京1部リーグ 1位決定戦 vs 中須賀謙吾 第1マッチ","JBS BANSEI TOKYO LEAGUE PLAYOFF vs Kengo Nakasuka"]};
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function hex(s){const m=String(s??"").trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);return m?"#"+(m[1].length===3?[...m[1]].map(x=>x+x).join(""):m[1]).toUpperCase():null}
+function rgb(s){return hex(s).slice(1).match(/../g).map(x=>parseInt(x,16))}
+function hsl(s){const [r,g,b]=rgb(s).map(x=>x/255),max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,d=max-min;let h=0,ss=0;if(d){ss=l>.5?d/(2-max-min):d/(max+min);h=max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h*360,ss*100,l*100]}
+function fromHsl(h,s,l){h=((h%360)+360)%360/360;s=clamp(s,0,100)/100;l=clamp(l,0,100)/100;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;function hue(t){t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p}return "#"+(s?[hue(h+1/3),hue(h),hue(h-1/3)]:[l,l,l]).map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("").toUpperCase()}
+function number(value,fallback,min,max){const n=Number(value);return value!==""&&Number.isFinite(n)?clamp(n,min,max):fallback}
+function normalize(input){if(!input||typeof input!=="object"||Array.isArray(input))throw Error("設定JSONの形式が正しくありません。");const texts=Array.isArray(input.texts)?input.texts.slice(0,30).map(x=>String(x).slice(0,1000)):DEFAULT.texts.slice();const result={themeColor:hex(input.themeColor||input.baseColor||input.primaryColor||input.backgroundColor)||DEFAULT.themeColor,intervalSeconds:number(input.intervalSeconds,60,1,3600),transitionSeconds:number(input.transitionSeconds,1.2,.2,30),configReloadSeconds:number(input.configReloadSeconds,2,1,3600),texts:texts.length?texts:[""]};for(const k of ["backgroundColor","backgroundColor2","accentColor","accentColor2"]){if(hex(input[k]))result[k]=hex(input[k])}return result}
+function palette(c){const [h,s,l]=hsl(c.themeColor);return [
+ c.backgroundColor||fromHsl(h,clamp(s+10,18,72),clamp(l-12,18,40)),
+ c.backgroundColor2||fromHsl(h,clamp(s+4,16,68),clamp(l+2,24,52)),
+ c.accentColor||fromHsl(h+(l<45?8:-4),clamp(s+18,28,85),clamp(l+18,44,66)),
+ c.accentColor2||fromHsl(h+(l<45?10:-2),clamp(s+8,18,72),clamp(l+38,72,88))]}
+let cfg=normalize(DEFAULT),index=0,cycle=null,fade=null;
+function fit(){const t=$("text"),b=$("banner");let n=68;t.style.fontSize=n+"px";while(n>10&&(t.scrollWidth>b.clientWidth-184||t.scrollHeight>b.clientHeight-36)){t.style.fontSize=--n+"px"}}
+function display(i,animate){clearTimeout(fade);const t=$("text");const show=()=>{t.textContent=cfg.texts[i]||"";fit();t.classList.remove("is-changing")};if(animate){t.classList.add("is-changing");fade=setTimeout(show,fadeMs())}else show()}
+function fadeMs(){return Math.min(cfg.transitionSeconds*1000,cfg.intervalSeconds*500)}
+function advance(){index=(index+1)%cfg.texts.length;display(index,true)}
+function apply(c){cfg=normalize(c);clearInterval(cycle);clearTimeout(fade);index=0;const names=["banner","banner-2","accent","accent-2"];palette(cfg).forEach((v,i)=>{const name=names[i].replace(/-2$/,"");const suffix=names[i].endsWith("-2")?"-2":"";document.documentElement.style.setProperty("--"+name+"-color"+suffix,v);document.documentElement.style.setProperty("--"+name+"-rgb"+suffix,rgb(v).join(", "))});$("text").style.transitionDuration=fadeMs()+"ms";display(0,false);if(cfg.texts.length>1)cycle=setInterval(advance,cfg.intervalSeconds*1000)}
+function resize(){if(!OBS)$("preview").style.setProperty("--scale",$("preview").clientWidth/1920);fit()}
+function outputURL(c){const url=new URL(location.href);url.search="";url.searchParams.set("obs","1");url.hash=encodeURIComponent(JSON.stringify(c));return url.href}
+function status(msg,error=false){$("status").textContent=msg;$("status").classList.toggle("error",error)}
+if(OBS){try{if(location.hash.length>1)cfg=normalize(JSON.parse(decodeURIComponent(location.hash.slice(1))))}catch(e){console.warn("Invalid OBS settings",e)}apply(cfg);if(document.fonts)document.fonts.ready.then(fit);window.addEventListener("resize",fit);return}
+try{const saved=localStorage.getItem(KEY);if(saved)cfg=normalize(JSON.parse(saved))}catch{}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}}
+function refresh(){apply(cfg);persist();$("url").value=outputURL(cfg);resize()}
+function fields(){ $("color").value=cfg.themeColor;$("hex").value=cfg.themeColor;$("interval").value=cfg.intervalSeconds;$("transition").value=cfg.transitionSeconds;rows();refresh()}
+function rows(){const root=$("texts");root.replaceChildren();cfg.texts.forEach((value,i)=>{const row=document.createElement("div");row.className="text-row";const input=document.createElement("textarea");input.rows=1;input.maxLength=1000;input.value=value;input.setAttribute("aria-label","テキスト "+(i+1));input.addEventListener("input",()=>{cfg.texts[i]=input.value;refresh()});const del=document.createElement("button");del.type="button";del.textContent="削除";del.disabled=cfg.texts.length===1;del.setAttribute("aria-label","テキスト "+(i+1)+" を削除");del.addEventListener("click",()=>{cfg.texts.splice(i,1);rows();refresh()});row.append(input,del);root.append(row)});$("add").disabled=cfg.texts.length>=30}
+function setColor(v){const n=hex(v);if(!n)return false;cfg.themeColor=n;for(const k of ["backgroundColor","backgroundColor2","accentColor","accentColor2"])delete cfg[k];$("color").value=n;$("hex").value=n;refresh();return true}
+$("color").addEventListener("input",e=>setColor(e.target.value));
+$("hex").addEventListener("change",e=>{if(!setColor(e.target.value)){e.target.value=cfg.themeColor;status("カラーコードを確認してください。",true)}});
+for(const [id,key,min,max] of [["interval","intervalSeconds",1,3600],["transition","transitionSeconds",.2,30]])$(id).addEventListener("change",e=>{cfg[key]=number(e.target.value,cfg[key],min,max);e.target.value=cfg[key];refresh()});
+$("add").addEventListener("click",()=>{if(cfg.texts.length<30){cfg.texts.push("");rows();refresh();$("texts").lastElementChild.querySelector("textarea").focus()}});
+$("next").addEventListener("click",()=>{clearInterval(cycle);advance();if(cfg.texts.length>1)cycle=setInterval(advance,cfg.intervalSeconds*1000)});
+$("reset").addEventListener("click",()=>{if(confirm("初期設定に戻しますか？")){cfg=normalize(DEFAULT);fields()}});
+$("import").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>1000000)throw Error("ファイルが大きすぎます。");cfg=normalize(JSON.parse(await f.text()));fields();status("設定を読み込みました。")}catch(err){status(err.message||"読み込みに失敗しました。",true)}finally{e.target.value=""}});
+$("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(cfg,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="config.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("設定を出力しました。")});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("url").value);status("OBS用URLをコピーしました。")}catch{$("url").select();status("URLを選択しました。コピーしてください。")}});
+$("open").addEventListener("click",()=>window.open($("url").value,"_blank","noopener,noreferrer"));
+fields();if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe($("preview"));window.addEventListener("resize",resize);if(document.fonts)document.fonts.ready.then(resize);
+})();
+</script>
+</body>
+</html>
