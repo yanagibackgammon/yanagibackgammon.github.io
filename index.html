@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#4d966b">
   <meta name="description" content="YANAGI Backgammon">
   <title>YANAGI Backgammon</title>
@@ -36,7 +36,9 @@
   </script>
   <link rel="stylesheet" href="./assets/style.css?v=fa93b87">
   <style>
-    html{overflow-anchor:none;scroll-behavior:auto}
+    html{overflow-anchor:none;scroll-behavior:auto;background-color:#4d966b}
+    body{background-color:#4d966b;min-height:100svh}
+    .landing{min-height:100svh;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
     .landing,.bg-art{overflow:clip}
     #repo-status{margin:0;color:#fff;font-size:13px}
     #repo-status:empty{display:none}
