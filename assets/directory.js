@@ -51,7 +51,8 @@
     return u.hostname === ROOT && excludedPaths.has(u.pathname.replace(/\/index\.html$/i,'').replace(/\/+$/,''));
   }
   function visibleGroups(groups) {
-    return groups.map(g=>({...g,pages:g.pages.filter(p=>!isExcluded(p.url))})).filter(g=>g.pages.length);
+    const migrated=groups.some(g=>g.name.toLowerCase()==='youtube'&&g.pages.some(p=>new URL(p.url,'https://'+ROOT+'/').pathname.replace(/\/index\.html$/i,'').replace(/\/+$/,'')==='/youtube'));
+    return groups.map(g=>({...g,pages:g.pages.filter(p=>!isExcluded(p.url)&&!(migrated&&new URL(p.url,'https://'+ROOT+'/').pathname.replace(/\/index\.html$/i,'').replace(/\/+$/,'')==='/under'))})).filter(g=>g.pages.length);
   }
   let running = false;
   function readCache() {
